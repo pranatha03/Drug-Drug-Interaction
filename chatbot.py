@@ -210,15 +210,17 @@ class ChatEngine:
         return out
 
     def ddinter_table(self, drugs):
-        """Pairwise DDInter status for a list of drugs -> DataFrame[drug_a, drug_b, ddinter]."""
+        """Pairwise DDInter check as a DataFrame (used by the 'DDInter check' tab in app.py)."""
         rows = []
         for a, b in itertools.combinations(drugs, 2):
             ia, ib = self._ingredients(a), self._ingredients(b)
             if not (ia and ib):
-                rows.append((a, b, "could not be checked")); continue
-            hits = [self.dd_rank[k] for x in ia for y in ib if x != y and (k := tuple(sorted((x, y)))) in self.dd_rank]
-            rows.append((a, b, self.level[max(hits)] if hits else "not listed"))
-        return pd.DataFrame(rows, columns=["drug_a", "drug_b", "ddinter"])
+                status = "Not checked (name not in DDInter)"
+            else:
+                hits = [self.dd_rank[k] for x in ia for y in ib if x != y and (k := tuple(sorted((x, y)))) in self.dd_rank]
+                status = self.level[max(hits)] if hits else "Not listed"
+            rows.append({"Drug A": a, "Drug B": b, "DDInter": status})
+        return pd.DataFrame(rows, columns=["Drug A", "Drug B", "DDInter"])
 
     def _ddinter(self, ctx, text):
         if (m := self._need(ctx, 2)): return m
