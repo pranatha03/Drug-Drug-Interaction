@@ -47,7 +47,7 @@ def render(engine):
 
     cols, clicked = st.columns(3), None
     for i, (label, q) in enumerate(EXAMPLES.items()):
-        if cols[i % 3].button(label, use_container_width=True, key=f"ex_{i}"):
+        if cols[i % 3].button(label, width="stretch", key=f"ex_{i}"):
             clicked = q
 
     for m in st.session_state.chat:
