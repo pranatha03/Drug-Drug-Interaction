@@ -1,4 +1,5 @@
 """Rewrites the engine's answer in simple language. The LLM adds no facts of its own."""
+import base64
 import re
 import requests
 import streamlit as st
@@ -33,4 +34,25 @@ def simplify(question, result):
         return r.json()["choices"][0]["message"]["content"].strip() or None
     except Exception as e:
         print("LLM unavailable:", type(e).__name__, e)
+        return None
+
+
+READ = ("This is a photo of a medicine strip or box. List only the active ingredient (generic) names printed on it, "
+        "one per line, without strengths or salt words. Do not guess from the brand name, colour or shape. "
+        "If no ingredient name is clearly readable, reply NONE.")
+
+
+def read_names(image_bytes, mime):
+    """Returns the ingredient names read from one photo, [] if unreadable, None if the service failed."""
+    try:
+        data = f"data:{mime};base64,{base64.b64encode(image_bytes).decode()}"
+        r = requests.post(URL, timeout=60, headers={"Authorization": f"Bearer {st.secrets['GEMINI_API_KEY']}"}, json={
+            "model": MODEL, "temperature": 0,
+            "messages": [{"role": "user", "content": [{"type": "text", "text": READ},
+                                                      {"type": "image_url", "image_url": {"url": data}}]}]})
+        r.raise_for_status()
+        text = r.json()["choices"][0]["message"]["content"]
+        return [n for line in text.splitlines() if (n := line.strip(" -*•.").upper()) and n != "NONE"]
+    except Exception as e:
+        print("Photo reading failed:", type(e).__name__, e)
         return None
