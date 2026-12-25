@@ -103,6 +103,10 @@ def page_analyse(pred, engine, rules, clusters):
         st.caption("Approximate: clusters are broad groups of similar reports, driven mostly by age and number of drugs, not risk levels.")
 
     with t4:
+        import inspect
+        st.write("File:", inspect.getfile(type(engine)))
+        st.write("Class has method:", hasattr(type(engine), "ddinter_table"))
+        st.write("Engine has method:", hasattr(engine, "ddinter_table"))
         tbl = engine.ddinter_table(drugs)
         st.dataframe(tbl, width="stretch", hide_index=True)
         st.caption("'Not listed' does not mean safe, and it is not a newly discovered interaction. DDInter covers known pairs only.")
