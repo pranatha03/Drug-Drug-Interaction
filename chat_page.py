@@ -1,6 +1,7 @@
 import streamlit as st
 
 import llm
+from photo_input import photo_picker
 
 EXAMPLES = {
     "What problems are reported?": "What problems are reported with Humira, methotrexate and rituximab for a 60 year old woman?",
@@ -29,14 +30,14 @@ def render(engine):
             "your own risk. Always ask a doctor or pharmacist about your medicines.")
 
     use_ai = st.toggle("Explain with AI", value=False,
-                       help="Sends your question and the result to Groq, an outside AI service. Do not type names or other personal details.")
+                       help="Sends your question and the result to Google Gemini, an outside AI service. Do not type names or other personal details.")
     if "chat" not in st.session_state:
         st.session_state.chat = [{"role": "assistant", "content": engine._pgreet({}, "") if plain else engine._greet({}, "")}]
         st.session_state.ctx = None
     if st.sidebar.button("Clear chat"):
         del st.session_state["chat"]; st.rerun()
 
-    pending = None
+    pending, unchecked = photo_picker(engine)
     with st.expander("Pick medicines from a list (no typing needed)"):
         meds = st.multiselect("Medicines (choose 2 or more)", engine.vocab, key="pick_meds")
         c1, c2 = st.columns(2)
@@ -65,6 +66,8 @@ def render(engine):
         with st.spinner("Checking the reports…"):
             answer, st.session_state.ctx = engine.reply(q, st.session_state.ctx, plain=plain)
         with st.chat_message("assistant"):
+            if unchecked and q == pending:
+                answer = f"**Not checked (not in this app's drug list): {', '.join(unchecked)}**\n\n{answer}"
             if llm.URGENT.search(q):
                 answer = llm.URGENT_MSG
                 st.error(answer)
