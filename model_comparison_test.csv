@@ -1,0 +1,5 @@
+model,precision_micro,recall_micro,f1_micro,precision_macro,recall_macro,f1_macro,precision_weighted,recall_weighted,f1_weighted,roc_auc_macro,pr_auc_macro,precision@3
+Popularity baseline,0.0731,0.2433,0.1124,0.0073,0.1,0.0136,0.0188,0.2433,0.0348,0.5,0.0301,0.0992
+Logistic regression (OvR),0.3199,0.3059,0.3127,0.329,0.2733,0.2836,0.32,0.3059,0.2993,0.8261,0.2485,0.2511
+MLP (global threshold),0.4356,0.3793,0.4055,0.4489,0.3593,0.3874,0.439,0.3793,0.3974,0.8622,0.3667,0.3031
+MLP (per-label thresholds),0.4127,0.3837,0.3977,0.4544,0.3615,0.3887,0.443,0.3837,0.3974,0.8622,0.3667,0.3031
