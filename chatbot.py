@@ -209,6 +209,17 @@ class ChatEngine:
             else: i += 1
         return out
 
+    def ddinter_table(self, drugs):
+        """Pairwise DDInter status for a list of drugs -> DataFrame[drug_a, drug_b, ddinter]."""
+        rows = []
+        for a, b in itertools.combinations(drugs, 2):
+            ia, ib = self._ingredients(a), self._ingredients(b)
+            if not (ia and ib):
+                rows.append((a, b, "could not be checked")); continue
+            hits = [self.dd_rank[k] for x in ia for y in ib if x != y and (k := tuple(sorted((x, y)))) in self.dd_rank]
+            rows.append((a, b, self.level[max(hits)] if hits else "not listed"))
+        return pd.DataFrame(rows, columns=["drug_a", "drug_b", "ddinter"])
+
     def _ddinter(self, ctx, text):
         if (m := self._need(ctx, 2)): return m
         rows, unchecked = ["| Pair | DDInter |", "|---|---|"], []
