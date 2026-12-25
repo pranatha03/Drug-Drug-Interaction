@@ -3,8 +3,8 @@ import re
 import requests
 import streamlit as st
 
-URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = "openai/gpt-oss-120b"
+URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+MODEL = "gemini-3.1-flash-lite"
 
 SYSTEM = """You explain a drug-combination report to a patient with no medical training.
 Rules:
@@ -25,7 +25,7 @@ URGENT_MSG = ("**This may be an emergency. Call your local emergency number (112
 def simplify(question, result):
     """Returns the simple version, or None so the caller can show the original result."""
     try:
-        r = requests.post(URL, timeout=30, headers={"Authorization": f"Bearer {st.secrets['GROQ_API_KEY']}"}, json={
+        r = requests.post(URL, timeout=30, headers={"Authorization": f"Bearer {st.secrets['GEMINI_API_KEY']}"}, json={
             "model": MODEL, "temperature": 0.2, "reasoning_effort": "low", "max_completion_tokens": 1500,
             "messages": [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": f"PATIENT QUESTION:\n{question}\n\nRESULT:\n{result}"}]})
