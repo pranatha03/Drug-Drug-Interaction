@@ -1,5 +1,7 @@
 import streamlit as st
 
+import llm
+
 EXAMPLES = {
     "What problems are reported?": "What problems are reported with Humira, methotrexate and rituximab for a 60 year old woman?",
     "Which medicine matters most?": "Which medicine matters most?",
@@ -26,6 +28,8 @@ def render(engine):
     st.info("Experimental student project built on public FDA adverse-event reports. It is **not medical advice** and it does not tell you "
             "your own risk. Always ask a doctor or pharmacist about your medicines.")
 
+    use_ai = st.toggle("Explain with AI", value=False,
+                       help="Sends your question and the result to Groq, an outside AI service. Do not type names or other personal details.")
     if "chat" not in st.session_state:
         st.session_state.chat = [{"role": "assistant", "content": engine._pgreet({}, "") if plain else engine._greet({}, "")}]
         st.session_state.ctx = None
@@ -47,7 +51,7 @@ def render(engine):
 
     cols, clicked = st.columns(3), None
     for i, (label, q) in enumerate(EXAMPLES.items()):
-        if cols[i % 3].button(label, width="stretch", key=f"ex_{i}"):
+        if cols[i % 3].button(label, use_container_width=True, key=f"ex_{i}"):
             clicked = q
 
     for m in st.session_state.chat:
@@ -61,5 +65,16 @@ def render(engine):
         with st.spinner("Checking the reports…"):
             answer, st.session_state.ctx = engine.reply(q, st.session_state.ctx, plain=plain)
         with st.chat_message("assistant"):
-            st.markdown(answer)
+            if llm.URGENT.search(q):
+                answer = llm.URGENT_MSG
+                st.error(answer)
+            else:
+                simple = llm.simplify(q, answer) if use_ai and plain else None
+                if simple:
+                    with st.expander("Original result from the project's data"):
+                        st.markdown(answer)
+                    answer = simple + "\n\n_Written by AI from the project's results. It can make mistakes._"
+                elif use_ai and plain:
+                    st.caption("The AI explanation is unavailable, so this is the original result.")
+                st.markdown(answer)
         st.session_state.chat += [{"role": "user", "content": q}, {"role": "assistant", "content": answer}]
