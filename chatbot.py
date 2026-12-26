@@ -275,7 +275,7 @@ class ChatEngine:
         if (m := self._need(ctx, 2)): return m
         p = self.predict(ctx["drugs"], ctx["age"], ctx["sex"]).sort_values(ascending=False)
         keep = [(r, v) for r, v in p.items() if not INDICATION.search(r) and r not in SENSITIVE | HIDE_PLAIN_EXTRA][:6]
-        lines = [f"- **{self._lay(r).capitalize()}** — {self._per100(v)}  :teal[{'█' * max(1, round(v * 30))}]" for r, v in keep]
+        lines = [f"- **{self._lay(r).capitalize()}** — {self._per100(v)}  {'🟦' * max(1, round(v * 12))}" for r, v in keep]
         return (f"### What past reports mention\n{self._who(ctx)}\n\n"
                 "Out of every 100 reports that listed medicines and a patient like this, these problems were mentioned most:\n\n" + "\n".join(lines) +
                 "\n\n*I left out terms that mostly describe the illness being treated, and a few vague or very serious outcome terms in this simple view.* "
